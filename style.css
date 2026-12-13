@@ -1,0 +1,192 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #ffffff;
+    color: #26382d;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 7%;
+    background: white;
+}
+
+.logo {
+    color: #239653;
+    font-size: 27px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+    list-style: none;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+
+.nav-links a:hover {
+    color: #239653;
+}
+
+.nav-button, .primary-btn {
+    background: #239653;
+    color: white;
+    padding: 13px 23px;
+    border-radius: 7px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 75px 7%;
+    gap: 40px;
+    background: #f0f8f1;
+}
+
+.hero-content {
+    flex: 1;
+}
+
+.tagline {
+    color: #239653;
+    font-weight: bold;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.hero h1 span {
+    color: #239653;
+}
+
+.hero-content > p:not(.tagline) {
+    line-height: 1.8;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.hero-image {
+    flex: 1;
+}
+
+.hero-image img {
+    width: 100%;
+    border-radius: 18px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+}
+
+.secondary-btn {
+    color: #239653;
+    border: 2px solid #239653;
+    padding: 11px 22px;
+    border-radius: 7px;
+    text-decoration: none;
+}
+
+.about, .how, .donate {
+    text-align: center;
+    padding: 65px 7%;
+}
+
+.about p {
+    max-width: 750px;
+    margin: 20px auto;
+    line-height: 1.8;
+    color: #666;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+.cards {
+    display: flex;
+    gap: 25px;
+    margin-top: 35px;
+}
+
+.card {
+    flex: 1;
+    padding: 30px 20px;
+    background: #f0f8f1;
+    border-radius: 12px;
+}
+
+.card h3 {
+    color: #239653;
+    margin-bottom: 15px;
+}
+
+.card p {
+    color: #666;
+    line-height: 1.7;
+}
+
+.donate {
+    background: #eaf6ed;
+}
+
+.donate p {
+    margin-bottom: 25px;
+}
+
+footer {
+    text-align: center;
+    padding: 35px;
+    background: #173b29;
+    color: white;
+    line-height: 2;
+}
+
+@media (max-width: 750px) {
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .nav-links {
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .hero {
+        flex-direction: column;
+        padding: 45px 6%;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+
+    .cards {
+        flex-direction: column;
+    }
+}

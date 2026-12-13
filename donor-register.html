@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Registration - FoodBridge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <section class="about">
+        <h2>Donor Registration</h2>
+        <p>Join FoodBridge and help reduce food waste.</p>
+
+        <form id="donorRegisterForm">
+
+            <input type="text" id="name"
+                placeholder="Full Name" required>
+            <br><br>
+
+            <input type="email" id="email"
+                placeholder="Email Address" required>
+            <br><br>
+
+            <input type="tel" id="phone"
+                placeholder="Phone Number" required>
+            <br><br>
+
+            <input type="password" id="password"
+                placeholder="Create Password" required minlength="8">
+            <br><br>
+
+            <button type="submit" class="primary-btn">
+                Register
+            </button>
+
+        </form>
+
+        <p>Already registered?
+            <a href="donor-login.html">Login here</a>
+        </p>
+    </section>
+
+    <script>
+        document.getElementById("donorRegisterForm")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const donor = {
+                name: document.getElementById("name").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                phone: document.getElementById("phone").value.trim(),
+                password: document.getElementById("password").value
+            };
+
+            let donors = JSON.parse(
+                localStorage.getItem("donors") || "[]"
+            );
+
+            const exists = donors.some(function(item) {
+                return item.email.toLowerCase() ===
+                       donor.email.toLowerCase();
+            });
+
+            if (exists) {
+                alert("This email is already registered!");
+                return;
+            }
+
+            donors.push(donor);
+
+            localStorage.setItem(
+                "donors",
+                JSON.stringify(donors)
+            );
+
+            alert("Donor registration successful!");
+
+            window.location.href = "donor-login.html";
+
+        });
+    </script>
+
+</body>
+</html>
+

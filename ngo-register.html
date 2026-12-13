@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NGO Registration - FoodBridge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <section class="about">
+        <h2>NGO Registration</h2>
+        <p>Register your NGO and help distribute surplus food.</p>
+
+        <form id="ngoRegisterForm">
+
+            <input type="text" id="ngoName"
+                placeholder="NGO Name" required>
+            <br><br>
+
+            <input type="text" id="contactName"
+                placeholder="Contact Person Name" required>
+            <br><br>
+
+            <input type="email" id="email"
+                placeholder="Email Address" required>
+            <br><br>
+
+            <input type="tel" id="phone"
+                placeholder="Phone Number" required>
+            <br><br>
+
+            <input type="text" id="address"
+                placeholder="NGO Address" required>
+            <br><br>
+
+            <input type="password" id="password"
+                placeholder="Create Password" required minlength="8">
+            <br><br>
+
+            <button type="submit" class="primary-btn">
+                Register NGO
+            </button>
+
+        </form>
+
+        <p>Already registered?
+            <a href="ngo-login.html">Login here</a>
+        </p>
+    </section>
+
+    <script>
+        document.getElementById("ngoRegisterForm")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const ngo = {
+                ngoName: document.getElementById("ngoName").value.trim(),
+                contactName: document.getElementById("contactName").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                phone: document.getElementById("phone").value.trim(),
+                address: document.getElementById("address").value.trim(),
+                password: document.getElementById("password").value
+            };
+
+            let ngos = JSON.parse(
+                localStorage.getItem("ngos") || "[]"
+            );
+
+            const exists = ngos.some(function(item) {
+                return item.email.toLowerCase() ===
+                       ngo.email.toLowerCase();
+            });
+
+            if (exists) {
+                alert("This NGO email is already registered!");
+                return;
+            }
+
+            ngos.push(ngo);
+
+            localStorage.setItem(
+                "ngos",
+                JSON.stringify(ngos)
+            );
+
+            alert("NGO registration successful!");
+
+            window.location.href = "ngo-login.html";
+
+        });
+    </script>
+
+</body>
+</html>

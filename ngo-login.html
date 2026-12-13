@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NGO Login - FoodBridge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <section class="about">
+        <h2>NGO Login</h2>
+        <p>Welcome to FoodBridge NGO Portal!</p>
+
+        <form id="ngoLoginForm">
+
+            <input type="email" id="email"
+                placeholder="Email Address" required>
+            <br><br>
+
+            <input type="password" id="password"
+                placeholder="Password" required>
+            <br><br>
+
+            <button type="submit" class="primary-btn">
+                Login
+            </button>
+
+        </form>
+
+        <p>Not registered?
+            <a href="ngo-register.html">Register here</a>
+        </p>
+    </section>
+
+    <script>
+        document.getElementById("ngoLoginForm")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            const ngos = JSON.parse(
+                localStorage.getItem("ngos") || "[]"
+            );
+
+            const ngo = ngos.find(function(item) {
+                return item.email.toLowerCase() === email.toLowerCase()
+                    && item.password === password;
+            });
+
+            if (ngo) {
+
+                localStorage.setItem("loggedInNGO", ngo.email);
+
+                alert("NGO Login successful! Welcome " + ngo.ngoName);
+
+                window.location.href = "ngo-dashboard.html";
+
+            } else {
+
+                alert("Invalid email or password!");
+
+            }
+
+        });
+    </script>
+
+</body>
+</html>

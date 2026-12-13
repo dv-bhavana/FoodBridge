@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Donations - FoodBridge</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .food-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            padding: 40px;
+        }
+
+        .food-card {
+            background: #f0f8f1;
+            padding: 25px;
+            border-radius: 12px;
+            width: 280px;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .food-card h3 {
+            color: #239653;
+        }
+
+        .no-food {
+            text-align: center;
+            padding: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="about">
+        <h2>My Donations</h2>
+        <p>Here are your submitted food donations.</p>
+    </section>
+
+    <section class="food-list" id="myFoodList">
+        <p>Loading donations...</p>
+    </section>
+
+    <footer>
+        <h2>FoodBridge</h2>
+        <p>Share Food. Spread Hope. Reduce Waste.</p>
+    </footer>
+
+<script>
+    const myFoodList = document.getElementById("myFoodList");
+
+    // Check donor login
+    const loggedInDonor = localStorage.getItem("loggedInDonor");
+
+    if (!loggedInDonor) {
+        alert("Please login first!");
+        window.location.href = "donor-login.html";
+    } else {
+
+        try {
+            const donations = JSON.parse(
+                localStorage.getItem("foodDonations") || "[]"
+            );
+
+            // Show only donations belonging to logged-in donor
+            const myDonations = donations.filter(function(donation) {
+                return donation.email &&
+                    donation.email.toLowerCase() ===
+                    loggedInDonor.toLowerCase();
+            });
+
+            myFoodList.innerHTML = "";
+
+            if (myDonations.length === 0) {
+
+                myFoodList.innerHTML =
+                    '<p class="no-food">You have not donated any food yet.</p>';
+
+            } else {
+
+                myDonations.forEach(function(donation) {
+
+                    const card = document.createElement("div");
+                    card.className = "food-card";
+
+                    const title = document.createElement("h3");
+                    title.textContent = donation.food || "Food Donation";
+                    card.appendChild(title);
+
+                    const details = [
+                        ["Donor", donation.donor],
+                        ["Email", donation.email],
+                        ["Phone", donation.phone],
+                        ["Quantity", donation.quantity ?
+                            donation.quantity + " servings" : "Not specified"],
+                        ["Donor Type", donation.donorType],
+                        ["Pickup Address", donation.address],
+                        ["Preparation Time", donation.time],
+                        ["Status", donation.status || "Available"]
+                    ];
+
+                    details.forEach(function(item) {
+
+                        const p = document.createElement("p");
+                        const b = document.createElement("b");
+
+                        b.textContent = item[0] + ": ";
+
+                        p.appendChild(b);
+                        p.appendChild(
+                            document.createTextNode(item[1] || "Not specified")
+                        );
+
+                        card.appendChild(p);
+                    });
+
+                    myFoodList.appendChild(card);
+
+                });
+            }
+
+        } catch (error) {
+
+            myFoodList.textContent =
+                "Unable to load donations. Please try again.";
+
+            console.error(error);
+
+        }
+    }
+</script>
+
+    
+</body>
+</html>
