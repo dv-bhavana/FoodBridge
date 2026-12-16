@@ -9,65 +9,80 @@
 </head>
 <body>
 
-    <section class="about">
-        <h2>NGO Login</h2>
-        <p>Welcome to FoodBridge NGO Portal!</p>
+<section class="about">
+    <h2>NGO Login</h2>
+    <p>Welcome to FoodBridge NGO Portal!</p>
 
-        <form id="ngoLoginForm">
+    <form id="ngoLoginForm">
 
-            <input type="email" id="email"
-                placeholder="Email Address" required>
-            <br><br>
+        <input type="email" id="email"
+            placeholder="Email Address" required>
+        <br><br>
 
-            <input type="password" id="password"
-                placeholder="Password" required>
-            <br><br>
+        <input type="password" id="password"
+            placeholder="Password" required>
+        <br><br>
 
-            <button type="submit" class="primary-btn">
-                Login
-            </button>
+        <button type="submit" class="primary-btn">
+            Login
+        </button>
 
-        </form>
+    </form>
 
-        <p>Not registered?
-            <a href="ngo-register.html">Register here</a>
-        </p>
-    </section>
+    <p>Not registered?
+        <a href="ngo-register.html">Register here</a>
+    </p>
 
-    <script>
-        document.getElementById("ngoLoginForm")
-        .addEventListener("submit", function(event) {
+    <p id="message"></p>
+</section>
 
-            event.preventDefault();
+<script type="module">
+import { auth, db } from "./firebase.js";
 
-            const email = document.getElementById("email").value.trim();
-            const password = document.getElementById("password").value;
+import {
+    signInWithEmailAndPassword,
+    signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-            const ngos = JSON.parse(
-                localStorage.getItem("ngos") || "[]"
-            );
+import {
+    doc, getDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-            const ngo = ngos.find(function(item) {
-                return item.email.toLowerCase() === email.toLowerCase()
-                    && item.password === password;
-            });
+const form = document.getElementById("ngoLoginForm");
+const message = document.getElementById("message");
 
-            if (ngo) {
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-                localStorage.setItem("loggedInNGO", ngo.email);
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-                alert("NGO Login successful! Welcome " + ngo.ngoName);
+    message.textContent = "Logging in...";
 
-                window.location.href = "ngo-dashboard.html";
+    try {
+        const result = await signInWithEmailAndPassword(
+            auth, email, password
+        );
 
-            } else {
+        const userDoc = await getDoc(
+            doc(db, "users", result.user.uid)
+        );
 
-                alert("Invalid email or password!");
+        if (!userDoc.exists() || userDoc.data().role !== "ngo") {
+            await signOut(auth);
+            throw new Error("This account is not registered as an NGO.");
+        }
 
-            }
+        alert("NGO login successful!");
 
-        });
-    </script>
+        window.location.href = "ngo-dashboard.html";
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = error.message;
+    }
+});
+</script>
 
 </body>
 </html>
