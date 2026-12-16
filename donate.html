@@ -5,70 +5,127 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Donate Food - FoodBridge</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f8f4;
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            max-width: 500px;
-            margin: 40px auto;
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 2px 12px #ccc;
-        }
-        h1 {
-            text-align: center;
-            color: #218838;
-        }
-        input, textarea, select, button {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-        button {
-            background: #218838;
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-        }
-        button:hover {
-            background: #176b2c;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="container">
-    <h1>FoodBridge</h1>
+<section class="about">
     <h2>Donate Food</h2>
+    <p>Share your extra food with someone in need.</p>
 
-    <form action="add-food.html">
-        <input type="text" placeholder="Donor Name" required>
-        <input type="tel" placeholder="Phone Number" required>
-        <input type="text" placeholder="Food Name" required>
-        <input type="number" placeholder="Quantity" min="1" required>
+    <form id="donationForm">
 
-        <select required>
-            <option value="">Select Food Type</option>
-            <option>Cooked Food</option>
-            <option>Raw Food</option>
-            <option>Packaged Food</option>
+        <input type="text" name="donor"
+            placeholder="Donor Name" required>
+        <br><br>
+
+        <input type="email" name="email"
+            placeholder="Email Address" required>
+        <br><br>
+
+        <input type="tel" name="phone"
+            placeholder="Phone Number" required>
+        <br><br>
+
+        <select name="donorType" required>
+            <option value="">Select Donor Type</option>
+            <option>Household</option>
+            <option>Restaurant</option>
+            <option>Hotel</option>
+            <option>Event Organiser</option>
         </select>
+        <br><br>
 
-        <textarea placeholder="Pickup Address" required></textarea>
-        <input type="date" required>
+        <input type="text" name="food"
+            placeholder="Food Name" required>
+        <br><br>
 
-        <button type="submit">Continue</button>
+        <input type="number" name="quantity"
+            placeholder="Quantity (in servings)"
+            min="1" required>
+        <br><br>
+
+        <input type="text" name="address"
+            placeholder="Pickup Address" required>
+        <br><br>
+
+        <label>Food Preparation Time</label>
+        <br>
+
+        <input type="datetime-local" name="time" required>
+        <br><br>
+
+        <button type="submit" class="primary-btn">
+            Submit Donation
+        </button>
+
     </form>
-</div>
+
+    <p id="message"></p>
+</section>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+    doc, getDoc, collection, addDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const form = document.getElementById("donationForm");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        alert("Please login as a donor first!");
+        window.location.href = "donor-login.html";
+        return;
+    }
+
+    message.textContent = "Submitting donation...";
+
+    try {
+        const profile = await getDoc(doc(db, "users", user.uid));
+
+        if (!profile.exists() || profile.data().role !== "donor") {
+            throw new Error("Only registered donors can donate food.");
+        }
+
+        const formData = new FormData(form);
+        const email = formData.get("email").trim();
+
+        if (email.toLowerCase() !== user.email.toLowerCase()) {
+            throw new Error("Please enter the email address used for your donor login.");
+        }
+
+        await addDoc(collection(db, "donations"), {
+            donorUid: user.uid,
+            donor: formData.get("donor").trim(),
+            email: user.email,
+            phone: formData.get("phone").trim(),
+            donorType: formData.get("donorType"),
+            food: formData.get("food").trim(),
+            quantity: Number(formData.get("quantity")),
+            address: formData.get("address").trim(),
+            time: formData.get("time"),
+            status: "Available",
+            createdAt: serverTimestamp()
+        });
+
+        alert("Food donation submitted successfully!");
+
+        form.reset();
+        window.location.href = "mydonations.html";
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = error.message;
+    }
+});
+</script>
 
 </body>
 </html>
