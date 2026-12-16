@@ -6,75 +6,71 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NGO Dashboard - FoodBridge</title>
     <link rel="stylesheet" href="style.css">
-    <style>
-        .dashboard {
-            text-align: center;
-            padding: 40px 20px;
-        }
-        .dashboard-cards {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 25px;
-            margin: 30px;
-        }
-        .dashboard-card {
-            background: #f0f8f1;
-            padding: 30px;
-            width: 240px;
-            border-radius: 12px;
-        }
-    </style>
 </head>
 <body>
 
-<section class="dashboard">
-    <h1>NGO Dashboard</h1>
-    <h2 id="welcome">Welcome to FoodBridge!</h2>
-    <p>Find surplus food and help your community.</p>
+<section class="about">
+    <h2>NGO Dashboard</h2>
+    <h3 id="welcome">Loading...</h3>
 
-    <div class="dashboard-cards">
-        <div class="dashboard-card">
-            <h3>Available Food</h3>
-            <p>Explore available food donations.</p>
-            <a href="available.html" class="primary-btn">View Food</a>
-        </div>
+    <p>Welcome to your FoodBridge NGO account!</p>
 
-        <div class="dashboard-card">
-            <h3>Food Collection</h3>
-            <p>View food available for collection.</p>
-            <a href="available.html" class="primary-btn">Find Food</a>
-        </div>
+    <div>
+        <a href="available.html" class="primary-btn">View Available Food</a>
+        <br><br>
+
+        <button id="logoutButton" class="primary-btn">Logout</button>
     </div>
-
-    <button onclick="logout()" class="primary-btn">Logout</button>
 </section>
 
-<script>
-    const ngoEmail = localStorage.getItem("loggedInNGO");
+<script type="module">
+import { auth, db } from "./firebase.js";
 
-    if (!ngoEmail) {
-        alert("Please login first!");
+import {
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const welcome = document.getElementById("welcome");
+const logoutButton = document.getElementById("logoutButton");
+
+onAuthStateChanged(auth, async function(user) {
+
+    if (!user) {
         window.location.href = "ngo-login.html";
-    } else {
-        const ngos = JSON.parse(
-            localStorage.getItem("ngos") || "[]"
-        );
+        return;
+    }
 
-        const ngo = ngos.find(item =>
-            item.email.toLowerCase() === ngoEmail.toLowerCase()
-        );
+    try {
+        const profile = await getDoc(doc(db, "users", user.uid));
 
-        if (ngo) {
-            document.getElementById("welcome").textContent =
-                "Welcome, " + ngo.ngoName + "!";
+        if (!profile.exists() || profile.data().role !== "ngo") {
+            await signOut(auth);
+            window.location.href = "ngo-login.html";
+            return;
         }
-    }
 
-    function logout() {
-        localStorage.removeItem("loggedInNGO");
-        window.location.href = "ngo-login.html";
+        welcome.textContent = "Hello, " + profile.data().ngoName + "!";
+
+    } catch (error) {
+        console.error(error);
+        welcome.textContent = "Unable to load your account.";
     }
+});
+
+logoutButton.addEventListener("click", async function() {
+    try {
+        await signOut(auth);
+        window.location.href = "ngo-login.html";
+    } catch (error) {
+        alert("Logout failed: " + error.message);
+    }
+});
 </script>
 
 </body>
