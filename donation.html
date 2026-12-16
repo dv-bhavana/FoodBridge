@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Donations - FoodBridge</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f8f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px #ccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #218838;
+        }
+
+        .message {
+            text-align: center;
+            color: #555;
+            margin: 20px 0;
+        }
+
+        .donation {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .donation h3 {
+            color: #218838;
+        }
+
+        button {
+            background: #218838;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #176b2c;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>FoodBridge</h1>
+    <h2>Available Food Donations</h2>
+
+    <p class="message">
+        Welcome! NGOs can view available food donations here.
+    </p>
+
+    <div id="donationList">
+        <p class="message">Loading donations...</p>
+    </div>
+
+    <button onclick="window.location.href='add-food.html'">
+        Add Food Donation
+    </button>
+
+</div>
+
+<script>
+    document.getElementById("donationList").innerHTML =
+        "<p class='message'>No donations available yet. Please check again later.</p>";
+</script>
+
+</body>
+</html>
