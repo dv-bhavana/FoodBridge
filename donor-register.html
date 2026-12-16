@@ -9,80 +9,89 @@
 </head>
 <body>
 
-    <section class="about">
-        <h2>Donor Registration</h2>
-        <p>Join FoodBridge and help reduce food waste.</p>
+<section class="about">
+    <h2>Donor Registration</h2>
+    <p>Join FoodBridge and help reduce food waste.</p>
 
-        <form id="donorRegisterForm">
+    <form id="donorRegisterForm">
 
-            <input type="text" id="name"
-                placeholder="Full Name" required>
-            <br><br>
+        <input type="text" id="name"
+            placeholder="Full Name" required>
+        <br><br>
 
-            <input type="email" id="email"
-                placeholder="Email Address" required>
-            <br><br>
+        <input type="email" id="email"
+            placeholder="Email Address" required>
+        <br><br>
 
-            <input type="tel" id="phone"
-                placeholder="Phone Number" required>
-            <br><br>
+        <input type="tel" id="phone"
+            placeholder="Phone Number" required>
+        <br><br>
 
-            <input type="password" id="password"
-                placeholder="Create Password" required minlength="8">
-            <br><br>
+        <input type="password" id="password"
+            placeholder="Create Password"
+            required minlength="8">
+        <br><br>
 
-            <button type="submit" class="primary-btn">
-                Register
-            </button>
+        <button type="submit" class="primary-btn">
+            Register
+        </button>
 
-        </form>
+    </form>
 
-        <p>Already registered?
-            <a href="donor-login.html">Login here</a>
-        </p>
-    </section>
+    <p>Already registered?
+        <a href="donor-login.html">Login here</a>
+    </p>
 
-    <script>
-        document.getElementById("donorRegisterForm")
-        .addEventListener("submit", function(event) {
+    <p id="message"></p>
+</section>
 
-            event.preventDefault();
+<script type="module">
+import { auth, db } from "./firebase.js";
 
-            const donor = {
-                name: document.getElementById("name").value.trim(),
-                email: document.getElementById("email").value.trim(),
-                phone: document.getElementById("phone").value.trim(),
-                password: document.getElementById("password").value
-            };
+import {
+    createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-            let donors = JSON.parse(
-                localStorage.getItem("donors") || "[]"
-            );
+import {
+    doc, setDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-            const exists = donors.some(function(item) {
-                return item.email.toLowerCase() ===
-                       donor.email.toLowerCase();
-            });
+const form = document.getElementById("donorRegisterForm");
+const message = document.getElementById("message");
 
-            if (exists) {
-                alert("This email is already registered!");
-                return;
-            }
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-            donors.push(donor);
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const password = document.getElementById("password").value;
 
-            localStorage.setItem(
-                "donors",
-                JSON.stringify(donors)
-            );
+    message.textContent = "Registering...";
 
-            alert("Donor registration successful!");
+    try {
+        const result = await createUserWithEmailAndPassword(
+            auth, email, password
+        );
 
-            window.location.href = "donor-login.html";
-
+        await setDoc(doc(db, "users", result.user.uid), {
+            name: name,
+            email: email,
+            phone: phone,
+            role: "donor",
+            createdAt: serverTimestamp()
         });
-    </script>
+
+        alert("Donor registration successful!");
+
+        window.location.href = "donor-dashboard.html";
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = error.message;
+    }
+});
+</script>
 
 </body>
 </html>
-
