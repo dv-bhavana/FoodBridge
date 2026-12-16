@@ -5,58 +5,70 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Donate Food - FoodBridge</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f8f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px #ccc;
+        }
+        h1 {
+            text-align: center;
+            color: #218838;
+        }
+        input, textarea, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            background: #218838;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #176b2c;
+        }
+    </style>
 </head>
-
 <body>
 
-    <section class="about">
-        <h2>Donate Food</h2>
-        <p>Share your extra food with someone in need.</p>
+<div class="container">
+    <h1>FoodBridge</h1>
+    <h2>Donate Food</h2>
 
-        <form id="donationForm">
+    <form action="add-food.html">
+        <input type="text" placeholder="Donor Name" required>
+        <input type="tel" placeholder="Phone Number" required>
+        <input type="text" placeholder="Food Name" required>
+        <input type="number" placeholder="Quantity" min="1" required>
 
-            <input type="text" name="donor" placeholder="Donor Name" required>
-            <br><br>
+        <select required>
+            <option value="">Select Food Type</option>
+            <option>Cooked Food</option>
+            <option>Raw Food</option>
+            <option>Packaged Food</option>
+        </select>
 
-            <input type="email" name="email" placeholder="Email Address" required>
-            <br><br>
+        <textarea placeholder="Pickup Address" required></textarea>
+        <input type="date" required>
 
-            <input type="tel" name="phone" placeholder="Phone Number" required>
-            <br><br>
-
-            <select name="donorType" required>
-                <option value="">Select Donor Type</option>
-                <option>Household</option>
-                <option>Restaurant</option>
-                <option>Hotel</option>
-                <option>Event Organiser</option>
-            </select>
-            <br><br>
-
-            <input type="text" name="food" placeholder="Food Name" required>
-            <br><br>
-
-            <input type="number" name="quantity" placeholder="Quantity (in servings)" min="1" required>
-            <br><br>
-
-            <input type="text" name="address" placeholder="Pickup Address" required>
-            <br><br>
-
-            <label>Food Preparation Time</label>
-            <br>
-
-            <input type="datetime-local" name="time" required>
-            <br><br>
-
-            <button type="submit" class="primary-btn">
-                Submit Donation
-            </button>
-
-        </form>
-    </section>
-
-    <script src="script.js"></script>
+        <button type="submit">Continue</button>
+    </form>
+</div>
 
 </body>
 </html>
