@@ -6,136 +6,97 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Donations - FoodBridge</title>
     <link rel="stylesheet" href="style.css">
-
-    <style>
-        .food-list {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 25px;
-            padding: 40px;
-        }
-
-        .food-card {
-            background: #f0f8f1;
-            padding: 25px;
-            border-radius: 12px;
-            width: 280px;
-            text-align: center;
-            overflow-wrap: anywhere;
-        }
-
-        .food-card h3 {
-            color: #239653;
-        }
-
-        .no-food {
-            text-align: center;
-            padding: 30px;
-        }
-    </style>
 </head>
-
 <body>
 
-    <section class="about">
-        <h2>My Donations</h2>
-        <p>Here are your submitted food donations.</p>
-    </section>
+<section class="about">
+    <h2>My Donations</h2>
+    <p>Here are the food donations you have submitted.</p>
 
-    <section class="food-list" id="myFoodList">
-        <p>Loading donations...</p>
-    </section>
+    <div id="donationsList">Loading your donations...</div>
 
-    <footer>
-        <h2>FoodBridge</h2>
-        <p>Share Food. Spread Hope. Reduce Waste.</p>
-    </footer>
+    <br>
+    <a href="donor-dashboard.html">Back to Dashboard</a>
+</section>
 
-<script>
-    const myFoodList = document.getElementById("myFoodList");
+<script type="module">
+import { auth, db } from "./firebase.js";
 
-    // Check donor login
-    const loggedInDonor = localStorage.getItem("loggedInDonor");
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-    if (!loggedInDonor) {
-        alert("Please login first!");
+import {
+    doc,
+    getDoc,
+    collection,
+    query,
+    where,
+    getDocs
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const donationsList = document.getElementById("donationsList");
+
+onAuthStateChanged(auth, async function(user) {
+
+    if (!user) {
         window.location.href = "donor-login.html";
-    } else {
-
-        try {
-            const donations = JSON.parse(
-                localStorage.getItem("foodDonations") || "[]"
-            );
-
-            // Show only donations belonging to logged-in donor
-            const myDonations = donations.filter(function(donation) {
-                return donation.email &&
-                    donation.email.toLowerCase() ===
-                    loggedInDonor.toLowerCase();
-            });
-
-            myFoodList.innerHTML = "";
-
-            if (myDonations.length === 0) {
-
-                myFoodList.innerHTML =
-                    '<p class="no-food">You have not donated any food yet.</p>';
-
-            } else {
-
-                myDonations.forEach(function(donation) {
-
-                    const card = document.createElement("div");
-                    card.className = "food-card";
-
-                    const title = document.createElement("h3");
-                    title.textContent = donation.food || "Food Donation";
-                    card.appendChild(title);
-
-                    const details = [
-                        ["Donor", donation.donor],
-                        ["Email", donation.email],
-                        ["Phone", donation.phone],
-                        ["Quantity", donation.quantity ?
-                            donation.quantity + " servings" : "Not specified"],
-                        ["Donor Type", donation.donorType],
-                        ["Pickup Address", donation.address],
-                        ["Preparation Time", donation.time],
-                        ["Status", donation.status || "Available"]
-                    ];
-
-                    details.forEach(function(item) {
-
-                        const p = document.createElement("p");
-                        const b = document.createElement("b");
-
-                        b.textContent = item[0] + ": ";
-
-                        p.appendChild(b);
-                        p.appendChild(
-                            document.createTextNode(item[1] || "Not specified")
-                        );
-
-                        card.appendChild(p);
-                    });
-
-                    myFoodList.appendChild(card);
-
-                });
-            }
-
-        } catch (error) {
-
-            myFoodList.textContent =
-                "Unable to load donations. Please try again.";
-
-            console.error(error);
-
-        }
+        return;
     }
+
+    try {
+        const profile = await getDoc(doc(db, "users", user.uid));
+
+        if (!profile.exists() || profile.data().role !== "donor") {
+            donationsList.textContent = "Only donors can view this page.";
+            return;
+        }
+
+        const donationsQuery = query(
+            collection(db, "donations"),
+            where("donorUid", "==", user.uid)
+        );
+
+        const snapshot = await getDocs(donationsQuery);
+
+        donationsList.innerHTML = "";
+
+        if (snapshot.empty) {
+            donationsList.textContent = "You have not submitted any donations yet.";
+            return;
+        }
+
+        snapshot.forEach(function(document) {
+            const donation = document.data();
+
+            const card = document.createElement("div");
+            card.className = "about";
+
+            const food = document.createElement("h3");
+            food.textContent = donation.food || "Food donation";
+
+            const quantity = document.createElement("p");
+            quantity.textContent = "Quantity: " + donation.quantity + " servings";
+
+            const status = document.createElement("p");
+            status.textContent = "Status: " + donation.status;
+
+            const address = document.createElement("p");
+            address.textContent = "Pickup Address: " + donation.address;
+
+            const time = document.createElement("p");
+            time.textContent = "Preparation Time: " + donation.time;
+
+            card.append(food, quantity, status, address, time);
+            donationsList.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error(error);
+        donationsList.textContent = "Error loading donations: " + error.message;
+    }
+});
 </script>
 
-    
 </body>
 </html>
