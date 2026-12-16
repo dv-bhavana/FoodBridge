@@ -9,61 +9,78 @@
 </head>
 <body>
 
-    <section class="about">
-        <h2>Donor Login</h2>
-        <p>Welcome back to FoodBridge!</p>
+<section class="about">
+    <h2>Donor Login</h2>
+    <p>Welcome back to FoodBridge!</p>
 
-        <form id="donorLoginForm">
+    <form id="donorLoginForm">
+        <input type="email" id="email"
+            placeholder="Email Address" required>
+        <br><br>
 
-            <input type="email" id="email"
-                placeholder="Email Address" required>
-            <br><br>
+        <input type="password" id="password"
+            placeholder="Password" required>
+        <br><br>
 
-            <input type="password" id="password"
-                placeholder="Password" required>
-            <br><br>
+        <button type="submit" class="primary-btn">
+            Login
+        </button>
+    </form>
 
-            <button type="submit" class="primary-btn">
-                Login
-            </button>
+    <p>New donor?
+        <a href="donor-register.html">Register here</a>
+    </p>
 
-        </form>
+    <p id="message"></p>
+</section>
 
-        <p>New donor?
-            <a href="donor-register.html">Register here</a>
-        </p>
-    </section>
+<script type="module">
+import { auth, db } from "./firebase.js";
 
-    <script>
-        document.getElementById("donorLoginForm")
-        .addEventListener("submit", function(event) {
+import {
+    signInWithEmailAndPassword,
+    signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-            event.preventDefault();
+import {
+    doc, getDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-            const email = document.getElementById("email").value;
+const form = document.getElementById("donorLoginForm");
+const message = document.getElementById("message");
 
-            const donors = JSON.parse(
-                localStorage.getItem("donors") || "[]"
-            );
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-            const donor = donors.find(function(item) {
-                return item.email.toLowerCase() === email.toLowerCase();
-            });
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-            
-            if (donor) {
-                 localStorage.setItem("loggedInDonor", donor.email);
+    message.textContent = "Logging in...";
 
-                 alert("Login successful! Welcome " + donor.name);
+    try {
+        const result = await signInWithEmailAndPassword(
+            auth, email, password
+        );
 
-                 window.location.href = "mydonations.html";
-            }
-             else {
-                alert("Donor account not found. Please register first.");
-            }
+        const userDoc = await getDoc(
+            doc(db, "users", result.user.uid)
+        );
 
-        });
-    </script>
+        if (!userDoc.exists() || userDoc.data().role !== "donor") {
+            await signOut(auth);
+            throw new Error("This account is not registered as a donor.");
+        }
+
+        alert("Donor login successful!");
+
+        window.location.href = "donor-dashboard.html";
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = error.message;
+    }
+});
+</script>
 
 </body>
 </html>
