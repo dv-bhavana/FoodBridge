@@ -6,204 +6,139 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Available Food - FoodBridge</title>
     <link rel="stylesheet" href="style.css">
-
-    <style>
-        .food-list {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 25px;
-            padding: 40px;
-        }
-
-        .food-card {
-            background: #f0f8f1;
-            padding: 25px;
-            border-radius: 12px;
-            width: 280px;
-            text-align: center;
-        }
-
-        .food-card h3 {
-            color: #239653;
-            margin-bottom: 15px;
-        }
-
-        .no-food {
-            text-align: center;
-            padding: 30px;
-            color: #555;
-        }
-
-        .request-btn {
-            background: #239653;
-            color: white;
-            border: none;
-            padding: 12px 22px;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-top: 15px;
-        }
-
-        .request-btn:hover {
-            background: #176b39;
-        }
-
-        .request-btn:disabled {
-            background: #888;
-            cursor: not-allowed;
-        }
-
-        .status {
-            font-weight: bold;
-            color: #239653;
-        }
-    </style>
 </head>
-
 <body>
 
-    <section class="about">
-        <h2>Available Food Donations</h2>
-        <p>Find surplus food available for donation in your community.</p>
-    </section>
+<section class="about">
+    <h2>Available Food Donations</h2>
+    <p>Find food donations available for collection.</p>
 
-    <section class="food-list" id="foodList"></section>
+    <div id="donationsList">Loading available donations...</div>
 
-    <footer>
-        <h2>FoodBridge</h2>
-        <p>Share Food. Spread Hope. Reduce Waste.</p>
-    </footer>
+    <br>
+    <a href="ngo-dashboard.html">Back to NGO Dashboard</a>
+</section>
 
-    <script>
+<script type="module">
+import { auth, db } from "./firebase.js";
 
-        // Check NGO login
-        const ngoEmail = localStorage.getItem("loggedInNGO");
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-        if (!ngoEmail) {
-            alert("Please login first!");
-            window.location.href = "ngo-login.html";
+import {
+    doc,
+    getDoc,
+    collection,
+    query,
+    where,
+    getDocs,
+    updateDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const donationsList = document.getElementById("donationsList");
+
+onAuthStateChanged(auth, async function(user) {
+
+    if (!user) {
+        window.location.href = "ngo-login.html";
+        return;
+    }
+
+    try {
+        const profile = await getDoc(doc(db, "users", user.uid));
+
+        if (!profile.exists() || profile.data().role !== "ngo") {
+            donationsList.textContent = "Only registered NGOs can view available donations.";
+            return;
         }
 
-        const ngos = JSON.parse(localStorage.getItem("ngos") || "[]");
+        const donationsQuery = query(
+            collection(db, "donations"),
+            where("status", "==", "Available")
+        );
 
-        const ngo = ngos.find(function(item) {
-            return item.email.toLowerCase() === ngoEmail.toLowerCase();
-        });
+        const snapshot = await getDocs(donationsQuery);
 
-        const ngoName = ngo ? ngo.ngoName : ngoEmail;
+        donationsList.innerHTML = "";
 
-        const foodList = document.getElementById("foodList");
+        if (snapshot.empty) {
+            donationsList.textContent = "No food donations are currently available.";
+            return;
+        }
 
-        function displayFood() {
+        snapshot.forEach(function(document) {
+            const donation = document.data();
 
-            foodList.innerHTML = "";
+            const card = document.createElement("div");
+            card.className = "about";
 
-            const donations = JSON.parse(
-                localStorage.getItem("foodDonations") || "[]"
-            );
+            const food = document.createElement("h3");
+            food.textContent = donation.food || "Food donation";
 
-            if (donations.length === 0) {
-                foodList.innerHTML =
-                    '<p class="no-food">No food donations available yet.</p>';
-                return;
-            }
+            const quantity = document.createElement("p");
+            quantity.textContent = "Quantity: " + donation.quantity + " servings";
 
-            donations.forEach(function(donation, index) {
+            const donorType = document.createElement("p");
+            donorType.textContent = "Donor Type: " + donation.donorType;
 
-                const card = document.createElement("div");
-                card.className = "food-card";
+            const address = document.createElement("p");
+            address.textContent = "Pickup Address: " + donation.address;
 
-                const title = document.createElement("h3");
-                title.textContent = donation.food || "Food Donation";
+            const time = document.createElement("p");
+            time.textContent = "Preparation Time: " + donation.time;
 
-                card.appendChild(title);
+            const requestButton = document.createElement("button");
+            requestButton.textContent = "Request Food";
+            requestButton.className = "primary-btn";
 
-                const details = [
-                    ["Donor", donation.donor],
-                    ["Quantity", donation.quantity ?
-                        donation.quantity + " servings" : "Not specified"],
-                    ["Donor Type", donation.donorType],
-                    ["Location", donation.address],
-                    ["Preparation Time", donation.time]
-                ];
+            requestButton.addEventListener("click", async function() {
+                requestButton.disabled = true;
+                requestButton.textContent = "Requesting...";
 
-                details.forEach(function(item) {
-
-                    const p = document.createElement("p");
-                    const b = document.createElement("b");
-
-                    b.textContent = item[0] + ": ";
-                    p.appendChild(b);
-
-                    p.appendChild(
-                        document.createTextNode(item[1] || "Not specified")
+                try {
+                    await updateDoc(
+                        doc(db, "donations", document.id),
+                        {
+                            status: "Requested",
+                            requestedByUid: user.uid,
+                            requestedByName: profile.data().ngoName
+                        }
                     );
 
-                    card.appendChild(p);
-                });
+                    alert("Food requested successfully!");
+                    card.remove();
 
-                const status = donation.status || "Available";
+                    if (donationsList.children.length === 0) {
+                        donationsList.textContent = "No food donations are currently available.";
+                    }
 
-                const statusText = document.createElement("p");
-                statusText.className = "status";
-                statusText.textContent = "Status: " + status;
-
-                card.appendChild(statusText);
-
-                if (status === "Available") {
-
-                    const button = document.createElement("button");
-                    button.className = "request-btn";
-                    button.textContent = "Request Food";
-
-                    button.addEventListener("click", function() {
-
-                        const currentDonations = JSON.parse(
-                            localStorage.getItem("foodDonations") || "[]"
-                        );
-
-                        if (!currentDonations[index] ||
-                            (currentDonations[index].status &&
-                             currentDonations[index].status !== "Available")) {
-
-                            alert("Sorry! This food is no longer available.");
-                            displayFood();
-                            return;
-                        }
-
-                        currentDonations[index].status = "Requested";
-                        currentDonations[index].requestedBy = ngoName;
-                        currentDonations[index].requestedByEmail = ngoEmail;
-
-                        localStorage.setItem(
-                            "foodDonations",
-                            JSON.stringify(currentDonations)
-                        );
-
-                        alert("Food requested successfully!");
-
-                        displayFood();
-                    });
-
-                    card.appendChild(button);
-
-                } else {
-
-                    const message = document.createElement("p");
-                    message.textContent = "This food has already been requested.";
-                    card.appendChild(message);
-
+                } catch (error) {
+                    console.error(error);
+                    alert("Could not request food: " + error.message);
+                    requestButton.disabled = false;
+                    requestButton.textContent = "Request Food";
                 }
-
-                foodList.appendChild(card);
-
             });
-        }
 
-        displayFood();
+            card.append(
+                food,
+                quantity,
+                donorType,
+                address,
+                time,
+                requestButton
+            );
 
-    </script>
+            donationsList.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error(error);
+        donationsList.textContent = "Error loading donations: " + error.message;
+    }
+});
+</script>
 
 </body>
 </html>
