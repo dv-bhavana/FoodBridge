@@ -4,23 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NGO Registration - FoodBridge</title>
+    <title>Donor Registration - FoodBridge</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <section class="about">
-    <h2>NGO Registration</h2>
-    <p>Register your NGO and help distribute surplus food.</p>
+    <h2>Donor Registration</h2>
+    <p>Register as a donor and help reduce food waste.</p>
 
-    <form id="ngoRegisterForm">
+    <form id="donorRegisterForm">
 
-        <input type="text" id="ngoName"
-            placeholder="NGO Name" required>
-        <br><br>
-
-        <input type="text" id="contactName"
-            placeholder="Contact Person Name" required>
+        <input type="text" id="name"
+            placeholder="Donor Name" required>
         <br><br>
 
         <input type="email" id="email"
@@ -31,23 +27,19 @@
             placeholder="Phone Number" required>
         <br><br>
 
-        <input type="text" id="address"
-            placeholder="NGO Address" required>
-        <br><br>
-
         <input type="password" id="password"
             placeholder="Create Password"
             required minlength="8">
         <br><br>
 
         <button type="submit" class="primary-btn">
-            Register NGO
+            Register as Donor
         </button>
 
     </form>
 
     <p>Already registered?
-        <a href="ngo-login.html">Login here</a>
+        <a href="donor-login.html">Login here</a>
     </p>
 
     <p id="message"></p>
@@ -64,20 +56,18 @@ import {
     doc, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const form = document.getElementById("ngoRegisterForm");
+const form = document.getElementById("donorRegisterForm");
 const message = document.getElementById("message");
 
 form.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const ngoName = document.getElementById("ngoName").value.trim();
-    const contactName = document.getElementById("contactName").value.trim();
+    const name = document.getElementById("name").value.trim();
     const email = document.getElementById("email").value.trim();
     const phone = document.getElementById("phone").value.trim();
-    const address = document.getElementById("address").value.trim();
     const password = document.getElementById("password").value;
 
-    message.textContent = "Registering NGO...";
+    message.textContent = "Registering donor...";
 
     try {
         const result = await createUserWithEmailAndPassword(
@@ -85,18 +75,16 @@ form.addEventListener("submit", async function(event) {
         );
 
         await setDoc(doc(db, "users", result.user.uid), {
-            ngoName: ngoName,
-            contactName: contactName,
+            name: name,
             email: email,
             phone: phone,
-            address: address,
-            role: "ngo",
+            role: "donor",
             createdAt: serverTimestamp()
         });
 
-        alert("NGO registration successful!");
+        alert("Donor registration successful!");
 
-        window.location.href = "ngo-dashboard.html";
+        window.location.href = "donor-dashboard.html";
 
     } catch (error) {
         console.error(error);
