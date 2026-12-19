@@ -11,72 +11,30 @@
 
 <section class="about">
     <h2>Donor Dashboard</h2>
-    <h3 id="welcome">Loading...</h3>
+    <h3 id="welcome"></h3>
 
-    <p>Welcome to your FoodBridge donor account!</p>
+    <p>Thank you for helping reduce food waste!</p>
 
-    <div>
-        <a href="donate.html" class="primary-btn">Donate Food</a>
-        <br><br>
+    <p><a href="donate.html" class="primary-btn">Donate Food</a></p>
+    <p><a href="mydonations.html" class="primary-btn">My Donations</a></p>
 
-        <a href="mydonations.html" class="primary-btn">My Donations</a>
-        <br><br>
-
-        <a href="available.html" class="primary-btn">Available Food</a>
-        <br><br>
-
-        <button id="logoutButton" class="primary-btn">Logout</button>
-    </div>
+    <button class="primary-btn" onclick="logout()">Logout</button>
 </section>
 
-<script type="module">
-import { auth, db } from "./firebase.js";
+<script>
+const user = JSON.parse(localStorage.getItem("foodbridgeCurrentUser"));
 
-import {
-    onAuthStateChanged,
-    signOut
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+if (!user || user.role !== "donor") {
+    alert("Please login as a donor.");
+    window.location.href = "donor-login.html";
+} else {
+    document.getElementById("welcome").textContent = "Welcome, " + user.name + "!";
+}
 
-import {
-    doc,
-    getDoc
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
-const welcome = document.getElementById("welcome");
-const logoutButton = document.getElementById("logoutButton");
-
-onAuthStateChanged(auth, async function(user) {
-
-    if (!user) {
-        window.location.href = "donor-login.html";
-        return;
-    }
-
-    try {
-        const profile = await getDoc(doc(db, "users", user.uid));
-
-        if (!profile.exists() || profile.data().role !== "donor") {
-            await signOut(auth);
-            window.location.href = "donor-login.html";
-            return;
-        }
-
-        welcome.textContent = "Hello, " + profile.data().name + "!";
-
-    } catch (error) {
-        console.error(error);
-        welcome.textContent = "Unable to load your account.";
-    }
-});
-
-logoutButton.addEventListener("click", async function() {
-    try {
-        await signOut(auth);
-        window.location.href = "donor-login.html";
-    } catch (error) {
-        alert("Logout failed: " + error.message);
-    }
-});
+function logout() {
+    localStorage.removeItem("foodbridgeCurrentUser");
+    window.location.href = "index.html";
+}
 </script>
 
 </body>
