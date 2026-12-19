@@ -6,6 +6,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NGO Dashboard - FoodBridge</title>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .request-card {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-left: 5px solid #28a745;
+            text-align: left;
+        }
+
+        .request-card h3 {
+            color: #228b45;
+        }
+
+        .request-status {
+            display: inline-block;
+            background: #fff0d5;
+            color: #a56700;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
 
@@ -13,10 +38,21 @@
     <h2>NGO Dashboard</h2>
     <h3 id="welcome"></h3>
 
-    <p>Welcome! Find available food donations and help people in need.</p>
+    <p>Welcome! Find food donations and help people in need.</p>
 
-    <p><a href="available.html" class="primary-btn">View Available Food</a></p>
+    <p>
+        <a href="available.html" class="primary-btn">
+            View Available Food
+        </a>
+    </p>
+</section>
 
+<section class="about">
+    <h2>My Food Requests</h2>
+    <div id="requestList"></div>
+</section>
+
+<section class="about">
     <button class="primary-btn" onclick="logout()">Logout</button>
 </section>
 
@@ -27,7 +63,59 @@ if (!user || user.role !== "ngo") {
     alert("Please login as an NGO.");
     window.location.href = "ngo-login.html";
 } else {
-    document.getElementById("welcome").textContent = "Welcome, " + user.ngoName + "!";
+    document.getElementById("welcome").textContent =
+        "Welcome, " + user.ngoName + "!";
+
+    showRequests();
+}
+
+function showRequests() {
+    const donations =
+        JSON.parse(localStorage.getItem("foodbridgeDonations")) || [];
+
+    const list = document.getElementById("requestList");
+
+    const myRequests = donations.filter(
+        donation =>
+            donation.status === "Requested" &&
+            donation.requestedBy === user.ngoName
+    );
+
+    if (myRequests.length === 0) {
+        list.textContent = "You have not requested any food yet.";
+        return;
+    }
+
+    myRequests.forEach(donation => {
+        const card = document.createElement("div");
+        card.className = "request-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = donation.food;
+
+        const details = document.createElement("p");
+        details.textContent =
+            "Quantity: " + donation.quantity +
+            " | Donor: " + donation.donor +
+            " | Phone: " + donation.phone +
+            " | Pickup Address: " + donation.address +
+            " | Preparation Time: " + donation.time;
+
+        const status = document.createElement("span");
+        status.className = "request-status";
+        status.textContent = "Requested";
+
+        const message = document.createElement("p");
+        message.textContent =
+            "Please contact the donor to arrange food collection.";
+
+        card.appendChild(heading);
+        card.appendChild(details);
+        card.appendChild(status);
+        card.appendChild(message);
+
+        list.appendChild(card);
+    });
 }
 
 function logout() {
