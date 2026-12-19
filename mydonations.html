@@ -6,15 +6,69 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Donations - FoodBridge</title>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .donation-container {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .donation-card {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.10);
+            border-left: 5px solid #28a745;
+        }
+
+        .donation-card h3 {
+            color: #228b45;
+            font-size: 24px;
+            margin-top: 0;
+        }
+
+        .donation-card p {
+            color: #555;
+            margin: 10px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            background: #e1f5e7;
+            color: #218838;
+        }
+
+        .status.requested {
+            background: #fff0d5;
+            color: #a56700;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #228b45;
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
 </head>
+
 <body>
 
-<section class="about">
+<section class="donation-container">
     <h2>My Donations</h2>
+    <p>Track your food donations and their current status.</p>
+
     <div id="donationList"></div>
 
-    <p><a href="donate.html">Donate More Food</a></p>
-    <p><a href="donor-dashboard.html">Back to Dashboard</a></p>
+    <a href="donor-dashboard.html" class="back-link">
+        ← Back to Dashboard
+    </a>
 </section>
 
 <script>
@@ -25,28 +79,52 @@ if (!user || user.role !== "donor") {
     alert("Please login as a donor.");
     window.location.href = "donor-login.html";
 } else {
-    const donations = JSON.parse(localStorage.getItem("foodbridgeDonations")) || [];
-    const myDonations = donations.filter(donation => donation.email === user.email);
+    const donations =
+        JSON.parse(localStorage.getItem("foodbridgeDonations")) || [];
+
+    const myDonations = donations.filter(
+        donation => donation.email === user.email
+    );
 
     if (myDonations.length === 0) {
         list.textContent = "You have not submitted any donations yet.";
     } else {
         myDonations.forEach(donation => {
             const card = document.createElement("div");
-            card.className = "about";
+            card.className = "donation-card";
 
             const heading = document.createElement("h3");
             heading.textContent = donation.food;
 
-            const details = document.createElement("p");
-            details.textContent =
-                "Quantity: " + donation.quantity +
-                " | Pickup Address: " + donation.address +
-                " | Preparation Time: " + donation.time +
-                " | Status: " + donation.status;
+            const details = document.createElement("div");
+
+            const fields = [
+                ["Donor", donation.donor],
+                ["Quantity", donation.quantity],
+                ["Donor Type", donation.donorType],
+                ["Pickup Address", donation.address],
+                ["Preparation Time", donation.time]
+            ];
+
+            fields.forEach(([label, value]) => {
+                const p = document.createElement("p");
+                p.textContent = label + ": " + value;
+                details.appendChild(p);
+            });
+
+            const status = document.createElement("span");
+            status.className = "status";
+
+            if (donation.status === "Requested") {
+                status.classList.add("requested");
+            }
+
+            status.textContent = "Status: " + donation.status;
 
             card.appendChild(heading);
             card.appendChild(details);
+            card.appendChild(status);
+
             list.appendChild(card);
         });
     }
