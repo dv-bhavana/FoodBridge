@@ -13,83 +13,49 @@
     <h2>Donor Registration</h2>
     <p>Register as a donor and help reduce food waste.</p>
 
-    <form id="donorRegisterForm">
+    <form id="registerForm">
+        <input type="text" id="name" placeholder="Donor Name" required><br><br>
+        <input type="email" id="email" placeholder="Email Address" required><br><br>
+        <input type="tel" id="phone" placeholder="Phone Number" required><br><br>
+        <input type="password" id="password" placeholder="Create Password" required><br><br>
 
-        <input type="text" id="name"
-            placeholder="Donor Name" required>
-        <br><br>
-
-        <input type="email" id="email"
-            placeholder="Email Address" required>
-        <br><br>
-
-        <input type="tel" id="phone"
-            placeholder="Phone Number" required>
-        <br><br>
-
-        <input type="password" id="password"
-            placeholder="Create Password"
-            required minlength="8">
-        <br><br>
-
-        <button type="submit" class="primary-btn">
-            Register as Donor
-        </button>
-
+        <button type="submit" class="primary-btn">Register as Donor</button>
     </form>
 
-    <p>Already registered?
-        <a href="donor-login.html">Login here</a>
-    </p>
-
+    <p>Already registered? <a href="donor-login.html">Login here</a></p>
     <p id="message"></p>
 </section>
 
-<script type="module">
-import { auth, db } from "./firebase.js";
-
-import {
-    createUserWithEmailAndPassword
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
-import {
-    doc, setDoc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
-const form = document.getElementById("donorRegisterForm");
-const message = document.getElementById("message");
-
-form.addEventListener("submit", async function(event) {
+<script>
+document.getElementById("registerForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
     const name = document.getElementById("name").value.trim();
-    const email = document.getElementById("email").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
     const phone = document.getElementById("phone").value.trim();
     const password = document.getElementById("password").value;
 
-    message.textContent = "Registering donor...";
+    let users = JSON.parse(localStorage.getItem("foodbridgeUsers")) || [];
 
-    try {
-        const result = await createUserWithEmailAndPassword(
-            auth, email, password
-        );
-
-        await setDoc(doc(db, "users", result.user.uid), {
-            name: name,
-            email: email,
-            phone: phone,
-            role: "donor",
-            createdAt: serverTimestamp()
-        });
-
-        alert("Donor registration successful!");
-
-        window.location.href = "donor-dashboard.html";
-
-    } catch (error) {
-        console.error(error);
-        message.textContent = error.message;
+    if (users.some(user => user.email === email)) {
+        document.getElementById("message").textContent = "Email already registered!";
+        return;
     }
+
+    const user = {
+        name: name,
+        email: email,
+        phone: phone,
+        password: password,
+        role: "donor"
+    };
+
+    users.push(user);
+    localStorage.setItem("foodbridgeUsers", JSON.stringify(users));
+    localStorage.setItem("foodbridgeCurrentUser", JSON.stringify(user));
+
+    alert("Donor registration successful!");
+    window.location.href = "donor-dashboard.html";
 });
 </script>
 
