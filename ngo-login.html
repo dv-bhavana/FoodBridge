@@ -11,76 +11,42 @@
 
 <section class="about">
     <h2>NGO Login</h2>
-    <p>Welcome to FoodBridge NGO Portal!</p>
 
-    <form id="ngoLoginForm">
+    <form id="loginForm">
+        <input type="email" id="email" placeholder="Email Address" required><br><br>
+        <input type="password" id="password" placeholder="Password" required><br><br>
 
-        <input type="email" id="email"
-            placeholder="Email Address" required>
-        <br><br>
-
-        <input type="password" id="password"
-            placeholder="Password" required>
-        <br><br>
-
-        <button type="submit" class="primary-btn">
-            Login
-        </button>
-
+        <button type="submit" class="primary-btn">Login</button>
     </form>
 
-    <p>Not registered?
-        <a href="ngo-register.html">Register here</a>
-    </p>
-
+    <p>New NGO? <a href="ngo-register.html">Register here</a></p>
     <p id="message"></p>
 </section>
 
-<script type="module">
-import { auth, db } from "./firebase.js";
-
-import {
-    signInWithEmailAndPassword,
-    signOut
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
-import {
-    doc, getDoc
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
-const form = document.getElementById("ngoLoginForm");
-const message = document.getElementById("message");
-
-form.addEventListener("submit", async function(event) {
+<script>
+document.getElementById("loginForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
     const password = document.getElementById("password").value;
 
-    message.textContent = "Logging in...";
+    let users = JSON.parse(localStorage.getItem("foodbridgeUsers")) || [];
 
-    try {
-        const result = await signInWithEmailAndPassword(
-            auth, email, password
-        );
+    const user = users.find(user =>
+        user.email === email &&
+        user.password === password &&
+        user.role === "ngo"
+    );
 
-        const userDoc = await getDoc(
-            doc(db, "users", result.user.uid)
-        );
-
-        if (!userDoc.exists() || userDoc.data().role !== "ngo") {
-            await signOut(auth);
-            throw new Error("This account is not registered as an NGO.");
-        }
-
-        alert("NGO login successful!");
-
-        window.location.href = "ngo-dashboard.html";
-
-    } catch (error) {
-        console.error(error);
-        message.textContent = error.message;
+    if (!user) {
+        document.getElementById("message").textContent = "Invalid email or password!";
+        return;
     }
+
+    localStorage.setItem("foodbridgeCurrentUser", JSON.stringify(user));
+
+    alert("Login successful!");
+    window.location.href = "ngo-dashboard.html";
 });
 </script>
 
