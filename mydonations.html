@@ -11,91 +11,46 @@
 
 <section class="about">
     <h2>My Donations</h2>
-    <p>Here are the food donations you have submitted.</p>
+    <div id="donationList"></div>
 
-    <div id="donationsList">Loading your donations...</div>
-
-    <br>
-    <a href="donor-dashboard.html">Back to Dashboard</a>
+    <p><a href="donate.html">Donate More Food</a></p>
+    <p><a href="donor-dashboard.html">Back to Dashboard</a></p>
 </section>
 
-<script type="module">
-import { auth, db } from "./firebase.js";
+<script>
+const user = JSON.parse(localStorage.getItem("foodbridgeCurrentUser"));
+const list = document.getElementById("donationList");
 
-import {
-    onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+if (!user || user.role !== "donor") {
+    alert("Please login as a donor.");
+    window.location.href = "donor-login.html";
+} else {
+    const donations = JSON.parse(localStorage.getItem("foodbridgeDonations")) || [];
+    const myDonations = donations.filter(donation => donation.email === user.email);
 
-import {
-    doc,
-    getDoc,
-    collection,
-    query,
-    where,
-    getDocs
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
-const donationsList = document.getElementById("donationsList");
-
-onAuthStateChanged(auth, async function(user) {
-
-    if (!user) {
-        window.location.href = "donor-login.html";
-        return;
-    }
-
-    try {
-        const profile = await getDoc(doc(db, "users", user.uid));
-
-        if (!profile.exists() || profile.data().role !== "donor") {
-            donationsList.textContent = "Only donors can view this page.";
-            return;
-        }
-
-        const donationsQuery = query(
-            collection(db, "donations"),
-            where("donorUid", "==", user.uid)
-        );
-
-        const snapshot = await getDocs(donationsQuery);
-
-        donationsList.innerHTML = "";
-
-        if (snapshot.empty) {
-            donationsList.textContent = "You have not submitted any donations yet.";
-            return;
-        }
-
-        snapshot.forEach(function(document) {
-            const donation = document.data();
-
+    if (myDonations.length === 0) {
+        list.textContent = "You have not submitted any donations yet.";
+    } else {
+        myDonations.forEach(donation => {
             const card = document.createElement("div");
             card.className = "about";
 
-            const food = document.createElement("h3");
-            food.textContent = donation.food || "Food donation";
+            const heading = document.createElement("h3");
+            heading.textContent = donation.food;
 
-            const quantity = document.createElement("p");
-            quantity.textContent = "Quantity: " + donation.quantity + " servings";
+            const details = document.createElement("p");
+            details.textContent =
+                "Quantity: " + donation.quantity +
+                " | Pickup Address: " + donation.address +
+                " | Preparation Time: " + donation.time +
+                " | Status: " + donation.status;
 
-            const status = document.createElement("p");
-            status.textContent = "Status: " + donation.status;
-
-            const address = document.createElement("p");
-            address.textContent = "Pickup Address: " + donation.address;
-
-            const time = document.createElement("p");
-            time.textContent = "Preparation Time: " + donation.time;
-
-            card.append(food, quantity, status, address, time);
-            donationsList.appendChild(card);
+            card.appendChild(heading);
+            card.appendChild(details);
+            list.appendChild(card);
         });
-
-    } catch (error) {
-        console.error(error);
-        donationsList.textContent = "Error loading donations: " + error.message;
     }
-});
+}
 </script>
 
 </body>
