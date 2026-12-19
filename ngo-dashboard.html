@@ -8,53 +8,195 @@
     <link rel="stylesheet" href="style.css">
 
     <style>
+        body {
+            background: #f4f8f5;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .dashboard-header {
+            background: #218c50;
+            color: white;
+            padding: 25px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .dashboard-header h1 {
+            margin: 0;
+        }
+
+        .dashboard-header p {
+            margin-bottom: 0;
+        }
+
+        .main-container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+        }
+
+        .welcome-card h2 {
+            color: #218c50;
+            margin-top: 0;
+        }
+
+        .action-btn {
+            display: inline-block;
+            background: #218c50;
+            color: white;
+            text-decoration: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .action-btn:hover {
+            background: #176d3d;
+        }
+
+        .section-heading {
+            color: #234b34;
+            margin-bottom: 8px;
+        }
+
+        .section-description {
+            color: #777;
+            margin-bottom: 22px;
+        }
+
         .request-card {
             background: white;
-            padding: 20px;
-            margin: 15px 0;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            border-left: 5px solid #28a745;
-            text-align: left;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 13px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.06);
+            border-left: 5px solid #218c50;
         }
 
         .request-card h3 {
-            color: #228b45;
+            color: #218c50;
+            font-size: 22px;
+            margin-top: 0;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .detail-item {
+            background: #f4f8f5;
+            padding: 13px;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-item strong {
+            display: block;
+            color: #555;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .detail-item span {
+            color: #222;
+            font-size: 15px;
         }
 
         .request-status {
             display: inline-block;
             background: #fff0d5;
             color: #a56700;
-            padding: 7px 14px;
+            padding: 8px 16px;
             border-radius: 20px;
             font-weight: bold;
+            font-size: 13px;
+        }
+
+        .collection-message {
+            color: #555;
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+
+        .empty-message {
+            background: white;
+            text-align: center;
+            padding: 35px 20px;
+            border-radius: 12px;
+            color: #777;
+        }
+
+        .logout-btn {
+            background: white;
+            color: #218c50;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            margin-top: 40px;
         }
     </style>
 </head>
+
 <body>
 
-<section class="about">
-    <h2>NGO Dashboard</h2>
-    <h3 id="welcome"></h3>
+<header class="dashboard-header">
+    <div>
+        <h1>FoodBridge</h1>
+        <p>NGO Dashboard | Share Food, Spread Hope</p>
+    </div>
 
-    <p>Welcome! Find food donations and help people in need.</p>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</header>
 
-    <p>
-        <a href="available.html" class="primary-btn">
-            View Available Food
+<main class="main-container">
+
+    <section class="welcome-card">
+        <h2 id="welcome">Welcome!</h2>
+        <p>Manage your food requests and connect with food donors.</p>
+
+        <a href="available.html" class="action-btn">
+            + Find Available Food
         </a>
-    </p>
-</section>
+    </section>
 
-<section class="about">
-    <h2>My Food Requests</h2>
-    <div id="requestList"></div>
-</section>
+    <section>
+        <h2 class="section-heading">My Food Requests</h2>
+        <p class="section-description">
+            Here you can view the food donations requested by your NGO.
+        </p>
 
-<section class="about">
-    <button class="primary-btn" onclick="logout()">Logout</button>
-</section>
+        <div id="requestList"></div>
+    </section>
+
+</main>
+
+<footer>
+    <p>FoodBridge © 2026 | Together We Can Reduce Food Waste</p>
+</footer>
 
 <script>
 const user = JSON.parse(localStorage.getItem("foodbridgeCurrentUser"));
@@ -82,7 +224,10 @@ function showRequests() {
     );
 
     if (myRequests.length === 0) {
-        list.textContent = "You have not requested any food yet.";
+        const empty = document.createElement("div");
+        empty.className = "empty-message";
+        empty.textContent = "You have not requested any food yet. Explore available donations!";
+        list.appendChild(empty);
         return;
     }
 
@@ -93,19 +238,39 @@ function showRequests() {
         const heading = document.createElement("h3");
         heading.textContent = donation.food;
 
-        const details = document.createElement("p");
-        details.textContent =
-            "Quantity: " + donation.quantity +
-            " | Donor: " + donation.donor +
-            " | Phone: " + donation.phone +
-            " | Pickup Address: " + donation.address +
-            " | Preparation Time: " + donation.time;
+        const details = document.createElement("div");
+        details.className = "details-grid";
+
+        const fields = [
+            ["Quantity", donation.quantity],
+            ["Donor Name", donation.donor],
+            ["Contact Number", donation.phone],
+            ["Pickup Address", donation.address],
+            ["Preparation Time", donation.time],
+            ["Donor Type", donation.donorType]
+        ];
+
+        fields.forEach(([label, value]) => {
+            const item = document.createElement("div");
+            item.className = "detail-item";
+
+            const strong = document.createElement("strong");
+            strong.textContent = label;
+
+            const span = document.createElement("span");
+            span.textContent = value || "Not provided";
+
+            item.appendChild(strong);
+            item.appendChild(span);
+            details.appendChild(item);
+        });
 
         const status = document.createElement("span");
         status.className = "request-status";
-        status.textContent = "Requested";
+        status.textContent = "✓ Food Requested";
 
         const message = document.createElement("p");
+        message.className = "collection-message";
         message.textContent =
             "Please contact the donor to arrange food collection.";
 
