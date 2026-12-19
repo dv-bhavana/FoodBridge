@@ -9,92 +9,100 @@
 </head>
 <body>
 
-    <header>
-        <nav class="navbar">
-            <h2 class="logo">FoodBridge</h2>
+<header>
+    <nav class="navbar">
+        <h2 class="logo">FoodBridge</h2>
 
-            
-            <ul class="nav-links">
-               <li><a href="#home">Home</a></li>
-               <li><a href="#about">About</a></li>
-               <li><a href="#how">How It Works</a></li>
-               <li><a href="available.html">Available Food</a></li>
-               <li><a href="mydonations.html">My Donations</a></li>
-               <li><a href="#contact">Contact</a></li>
-            </ul>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="donor-login.html">Donor Login</a></li>
+            <li><a href="ngo-login.html">NGO Login</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
 
-            <a href="#donate" class="nav-button">Donate Food</a>
-        </nav>
-    </header>
+        <a href="donor-register.html" class="nav-button">Donate Food</a>
+    </nav>
+</header>
 
-    <section class="hero" id="home">
-        <div class="hero-content">
-            <p class="tagline">TOGETHER WE CAN MAKE A DIFFERENCE</p>
+<section class="hero" id="home">
+    <div class="hero-content">
+        <p class="tagline">TOGETHER WE CAN MAKE A DIFFERENCE</p>
 
-            <h1>Don't Waste Food,<br>
-                <span>Share Happiness.</span>
-            </h1>
+        <h1>Don't Waste Food,<br>
+            <span>Share Happiness.</span>
+        </h1>
 
-            <p>
-                Connect surplus food with people who need it.
-                Every meal shared can make someone's day better.
-            </p>
-
-            <div class="hero-buttons">
-                <a href="donate.html" class="primary-btn">Donate Food</a>
-                <a href="#about" class="secondary-btn">Learn More</a>
-            </div>
-        </div>
-
-        <div class="hero-image">
-            <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=900"
-                 alt="Fresh food and vegetables">
-        </div>
-    </section>
-
-    <section class="about" id="about">
-        <h2>Why FoodBridge?</h2>
         <p>
-            Food waste is a serious problem. At the same time,
-            many people struggle to get enough food.
-            FoodBridge connects food donors with NGOs
-            to reduce food wastage and support communities.
+            Connect surplus food with people who need it.
+            Every meal shared can make someone's day better.
         </p>
-    </section>
 
-    <section class="how" id="how">
-        <h2>How It Works</h2>
-
-        <div class="cards">
-            <div class="card">
-                <h3>01. Donate Food</h3>
-                <p>Individuals, restaurants and hotels can share surplus food.</p>
-            </div>
-
-            <div class="card">
-                <h3>02. Find Donations</h3>
-                <p>Registered NGOs can view available food donations.</p>
-            </div>
-
-            <div class="card">
-                <h3>03. Share Happiness</h3>
-                <p>Food is collected and distributed to people in need.</p>
-            </div>
+        <div class="hero-buttons">
+            <a href="donor-register.html" class="primary-btn">Donate Food</a>
+            <a href="#about" class="secondary-btn">Learn More</a>
         </div>
-    </section>
+    </div>
 
-    <section class="donate" id="donate">
-        <h2>Have Extra Food?</h2>
-        <p>Don't throw it away. Give someone a reason to smile.</p>
-        <a href="donate.html" class="primary-btn">Start Donating</a>
-    </section>
+    <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=900"
+             alt="Fresh food and vegetables">
+    </div>
+</section>
 
-    <footer id="contact">
-        <h2>FoodBridge</h2>
-        <p>Share Food. Spread Hope. Reduce Waste.</p>
-        <p>© <span id="year"></span> FoodBridge. All rights reserved.</p>
-    </footer>
+<section class="about" id="about">
+    <h2>Why FoodBridge?</h2>
+    <p>
+        Food waste is a serious problem. At the same time,
+        many people struggle to get enough food.
+        FoodBridge connects food donors with NGOs
+        to reduce food wastage and support communities.
+    </p>
+</section>
 
-    <script src="script.js"></script>
+<section class="how" id="how">
+    <h2>How It Works</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>01. Donate Food</h3>
+            <p>Individuals, restaurants and hotels can share surplus food.</p>
+        </div>
+
+        <div class="card">
+            <h3>02. Find Donations</h3>
+            <p>Registered NGOs can view available food donations.</p>
+        </div>
+
+        <div class="card">
+            <h3>03. Share Happiness</h3>
+            <p>Food is collected and distributed to people in need.</p>
+        </div>
+    </div>
+</section>
+
+<section class="donate" id="donate">
+    <h2>Have Extra Food?</h2>
+    <p>Don't throw it away. Give someone a reason to smile.</p>
+    <a href="donor-register.html" class="primary-btn">Start Donating</a>
+</section>
+
+<section class="about">
+    <h2>Join FoodBridge</h2>
+    <p>Are you an NGO? Register and find available food donations.</p>
+    <a href="ngo-register.html" class="primary-btn">Register as NGO</a>
+</section>
+
+<footer id="contact">
+    <h2>FoodBridge</h2>
+    <p>Share Food. Spread Hope. Reduce Waste.</p>
+    <p>© <span id="year"></span> FoodBridge. All rights reserved.</p>
+</footer>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
 </body>
 </html>
